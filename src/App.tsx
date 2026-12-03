@@ -6,6 +6,8 @@ import { HealthAlertBanner } from './components/layout/HealthAlertBanner';
 import { ConnectionModal } from './components/layout/ConnectionModal';
 import { Footer } from './components/layout/Footer';
 import { ToastContainer } from './components/ui/Toast';
+import { MaintenancePage } from './components/layout/MaintenancePage';
+import { IS_SITE_HIDDEN } from './config/siteConfig';
 import { Loader2 } from 'lucide-react';
 
 const DetectPage = lazy(() => import('./pages/DetectPage').then((m) => ({ default: m.DetectPage })));
@@ -102,6 +104,10 @@ function AppContent() {
 }
 
 export function App() {
+  if (IS_SITE_HIDDEN) {
+    return <MaintenancePage />;
+  }
+
   return (
     <ConfigProvider>
       <BrowserRouter>

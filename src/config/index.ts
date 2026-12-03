@@ -3,4 +3,5 @@
  */
 
 export * from './backendConfig';
+export * from './siteConfig';
 
