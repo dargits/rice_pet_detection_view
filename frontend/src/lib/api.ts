@@ -23,6 +23,7 @@ import {
   getLatestBackendUrl,
   saveLatestBackendUrl,
   normalizeBackendUrl,
+  IS_SELF_HOSTED,
   STORAGE_KEY_LEGACY_CONFIG,
 } from '../config/backendConfig';
 
@@ -132,11 +133,13 @@ function translateErrorMessage(error: any, status?: number): string {
     return 'Dung lượng file quá lớn (413): File vượt quá giới hạn tải lên của máy chủ.';
   }
   if (status && status >= 500) {
+    if (IS_SELF_HOSTED) return `Lỗi máy chủ (${status}). Hãy xem log của backend.`;
     return `Lỗi máy chủ (${status}): FastAPI trên Colab gặp sự cố trong quá trình xử lý. Hãy xem log của Colab.`;
   }
   if (error && error.name === 'AbortError') {
     return 'Yêu cầu bị quá thời gian chờ (Timeout) hoặc đã bị người dùng hủy.';
   }
+  if (IS_SELF_HOSTED) return 'Mất kết nối tới máy chủ. Hãy thử lại sau ít phút.';
   return 'Mất kết nối tới Backend: Colab có thể đã ngắt hoặc URL Cloudflared đã thay đổi. Hãy kiểm tra và cập nhật lại URL.';
 }
 

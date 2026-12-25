@@ -1,0 +1,19 @@
+# SITE_ADDRESS là tên miền thì Caddy tự xin chứng chỉ HTTPS; là ":80" thì chỉ chạy HTTP.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	handle_path /api/* {
+		request_body {
+			max_size 320MB
+		}
+		reverse_proxy {$BACKEND:backend:8000}
+	}
+
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}

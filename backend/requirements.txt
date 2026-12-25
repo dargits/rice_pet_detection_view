@@ -1,0 +1,7 @@
+# torch/torchvision duoc cai rieng trong Dockerfile (ban CPU, nhe hon ban CUDA nhieu)
+ultralytics==8.4.255
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+numpy==2.5.5
+opencv-python==5.1.0.95

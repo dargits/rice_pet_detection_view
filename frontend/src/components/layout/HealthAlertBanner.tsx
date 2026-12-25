@@ -1,5 +1,6 @@
 import React from 'react';
 import { useConfig } from '../../context/ConfigContext';
+import { IS_SELF_HOSTED } from '../../config/backendConfig';
 import { AlertCircle, Settings, Sparkles, RefreshCw } from 'lucide-react';
 
 export const HealthAlertBanner: React.FC = () => {
@@ -15,7 +16,10 @@ export const HealthAlertBanner: React.FC = () => {
         <div className="flex items-center gap-2 text-center sm:text-left">
           <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           <span>
-            <strong>Chưa kết nối Backend:</strong> Máy chủ Colab có thể chưa bật hoặc URL đã thay đổi. Bấm "Cài đặt & Dò tìm" để tự động nhận link đang online.
+            <strong>Chưa kết nối Backend:</strong>{' '}
+            {IS_SELF_HOSTED
+              ? 'Máy chủ đang khởi động hoặc gặp sự cố. Đợi khoảng một phút rồi bấm "Thử lại".'
+              : 'Máy chủ Colab có thể chưa bật hoặc URL đã thay đổi. Bấm "Cài đặt & Dò tìm" để tự động nhận link đang online.'}
           </span>
         </div>
 
@@ -33,7 +37,7 @@ export const HealthAlertBanner: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs shadow-xs transition-colors"
           >
             <Settings className="w-3.5 h-3.5" />
-            Cài đặt & Dò tìm
+            {IS_SELF_HOSTED ? 'Cài đặt' : 'Cài đặt & Dò tìm'}
           </button>
           <button
             onClick={() => updateConfig({ mockMode: true })}

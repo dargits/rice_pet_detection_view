@@ -15,6 +15,16 @@ export const MAX_RECENT_URLS = 10;
 // Shared Cloud Topic for instant zero-config cross-user synchronization
 export const CLOUD_SYNC_TOPIC = 'rice_pest_shared_backend_2026';
 
+/**
+ * Bản tự host (Docker/EC2): web và API chung một domain, API nằm dưới /api.
+ * Khi bật, app chỉ dùng đúng địa chỉ này và không đọc/ghi Cloud Sync (ntfy.sh).
+ */
+export const IS_SELF_HOSTED: boolean = import.meta.env.VITE_SELF_HOSTED === 'true';
+
+function selfHostedUrl(): string {
+  return typeof window === 'undefined' ? '' : `${window.location.origin}/api`;
+}
+
 export interface RecentBackendUrlItem {
   url: string;
   savedAt: string; // ISO 8601 Timestamp
@@ -92,6 +102,8 @@ export function getUrlDisplayLabel(url: string): string {
  * all other users / devices automatically receive and connect to it.
  */
 export async function broadcastBackendUrl(url: string): Promise<boolean> {
+  if (IS_SELF_HOSTED) return false;
+
   const normalized = normalizeBackendUrl(url);
   if (!normalized) return false;
 
@@ -239,6 +251,14 @@ export async function testBackendHealth(
 export async function autoDiscoverOnlineBackend(
   onProgress?: (url: string, index: number, total: number) => void
 ): Promise<AutoDiscoverResult> {
+  if (IS_SELF_HOSTED) {
+    const url = selfHostedUrl();
+    const test = await testBackendHealth(url);
+    return test.ok
+      ? { found: true, url, source: 'config', device: test.device, responseTimeMs: test.responseTimeMs }
+      : { found: false, url: '', source: 'none' };
+  }
+
   const candidates: { url: string; source: AutoDiscoverResult['source'] }[] = [];
   const addedUrls = new Set<string>();
 
@@ -323,6 +343,8 @@ export async function autoDiscoverOnlineBackend(
  * 4. Empty string
  */
 export function getLatestBackendUrl(): string {
+  if (IS_SELF_HOSTED) return selfHostedUrl();
+
   if (typeof window === 'undefined') {
     return normalizeBackendUrl(DEFAULT_BACKEND_URL);
   }
@@ -409,6 +431,8 @@ export function getRecentBackendUrls(): RecentBackendUrlItem[] {
  * - Broadcasts to the shared Cloud channel if broadcast = true
  */
 export function saveLatestBackendUrl(url: string, customLabel?: string, broadcast = true): string {
+  if (IS_SELF_HOSTED) return selfHostedUrl();
+
   const normalized = normalizeBackendUrl(url);
   if (typeof window === 'undefined') return normalized;
 

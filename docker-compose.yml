@@ -1,0 +1,37 @@
+name: ricepest
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      API_KEY: ${API_KEY:-}
+      CONF: ${CONF:-0.4}
+      IMGSZ: ${IMGSZ:-640}
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-300}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      UVICORN_ROOT_PATH: /api # Caddy bỏ /api trước khi chuyển vào đây
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./models:/models:ro
+      - data:/data
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+    logging: *logging
+
+volumes:
+  data:
+  caddy_data:

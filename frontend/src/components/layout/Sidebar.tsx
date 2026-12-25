@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { IS_SELF_HOSTED } from '../../config/backendConfig';
 import { useConfig } from '../../context/ConfigContext';
 import {
   ScanLine,
@@ -211,7 +212,7 @@ export const Sidebar: React.FC = () => {
             {config.mockMode
               ? 'Chế độ Demo Mock'
               : status === 'online'
-              ? `${deviceInfo || 'CPU'} • Cloud Sync`
+              ? `${deviceInfo || 'CPU'} • ${IS_SELF_HOSTED ? 'Máy chủ riêng' : 'Cloud Sync'}`
               : 'Bấm để cấu hình link'}
           </div>
         </button>

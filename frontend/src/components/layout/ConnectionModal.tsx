@@ -30,6 +30,7 @@ import {
   generateShareableUrl,
   broadcastBackendUrl,
   RecentBackendUrlItem,
+  IS_SELF_HOSTED,
 } from '../../config/backendConfig';
 import { PestLanguageOption } from '../../types';
 
@@ -167,7 +168,11 @@ export const ConnectionModal: React.FC = () => {
       broadcastBackendUrl(cleaned).catch(() => {});
     }
 
-    addToast('success', 'Đã lưu cấu hình kết nối', 'Hệ thống đã lưu và tự động đồng bộ máy chủ cho toàn nhóm.');
+    addToast(
+      'success',
+      'Đã lưu cấu hình',
+      IS_SELF_HOSTED ? undefined : 'Hệ thống đã lưu và tự động đồng bộ máy chủ cho toàn nhóm.'
+    );
     checkHealth();
     closeSettings();
   };
@@ -190,39 +195,41 @@ export const ConnectionModal: React.FC = () => {
       title={
         <div className="flex items-center gap-2">
           <Server className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          <span className="font-semibold">Cài đặt kết nối Backend & Đồng bộ nhóm</span>
+          <span className="font-semibold">{IS_SELF_HOSTED ? 'Cài đặt' : 'Cài đặt kết nối Backend & Đồng bộ nhóm'}</span>
         </div>
       }
     >
       <div className="space-y-5">
         {/* Modal Tab Switcher */}
-        <div className="flex items-center gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700/80">
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'settings'
-                ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>Cài đặt thông số</span>
-          </button>
+        {!IS_SELF_HOSTED && (
+          <div className="flex items-center gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700/80">
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                activeTab === 'settings'
+                  ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Cài đặt thông số</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('guide')}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'guide'
-                ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Hướng dẫn Colab 1-Click</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('guide')}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                activeTab === 'guide'
+                  ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Hướng dẫn Colab 1-Click</span>
+            </button>
+          </div>
+        )}
 
         {activeTab === 'guide' ? (
           <div className="space-y-4 text-xs leading-relaxed animate-in fade-in">
@@ -268,36 +275,38 @@ export const ConnectionModal: React.FC = () => {
         ) : (
           <div className="space-y-5 animate-in fade-in">
             {/* Multi-user Cloud Sync Banner */}
-            <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
-                  <Radio className="w-4 h-4 text-emerald-600 animate-pulse" />
-                  <span>Đồng bộ máy chủ đa người dùng (Cloud Sync & Config)</span>
+            {!IS_SELF_HOSTED && (
+              <div className="p-3.5 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                    <Radio className="w-4 h-4 text-emerald-600 animate-pulse" />
+                    <span>Đồng bộ máy chủ đa người dùng (Cloud Sync & Config)</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Khi 1 bạn chạy Colab hoặc lưu link mới, toàn bộ nhóm sẽ tự động nhận link đang ONLINE.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Khi 1 bạn chạy Colab hoặc lưu link mới, toàn bộ nhóm sẽ tự động nhận link đang ONLINE.
-                </p>
+                <button
+                  type="button"
+                  onClick={handleScanOnline}
+                  disabled={isAutoDiscovering || mockMode}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold rounded-xl text-xs shadow-xs transition-all disabled:opacity-50 shrink-0"
+                  title="Dò tìm và tự động kết nối máy chủ đang online trong Cloud Sync và backend-config.json"
+                >
+                  {isAutoDiscovering ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Đang dò tìm...</span>
+                    </>
+                  ) : (
+                    <>
+                      <RotateCw className="w-3.5 h-3.5" />
+                      <span>Dò tìm Server Online</span>
+                    </>
+                  )}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleScanOnline}
-                disabled={isAutoDiscovering || mockMode}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold rounded-xl text-xs shadow-xs transition-all disabled:opacity-50 shrink-0"
-                title="Dò tìm và tự động kết nối máy chủ đang online trong Cloud Sync và backend-config.json"
-              >
-                {isAutoDiscovering ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Đang dò tìm...</span>
-                  </>
-                ) : (
-                  <>
-                    <RotateCw className="w-3.5 h-3.5" />
-                    <span>Dò tìm Server Online</span>
-                  </>
-                )}
-              </button>
-            </div>
+            )}
 
             {/* Mock Mode Alert / Toggle */}
             <div className="p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-between gap-4">
@@ -308,7 +317,7 @@ export const ConnectionModal: React.FC = () => {
                     Chế độ trải nghiệm giả lập (Demo/Mock)
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    Bật chế độ này để dùng thử toàn bộ tính năng (ảnh, video, thống kê, loài) mà không cần bật Colab.
+                    Bật chế độ này để dùng thử toàn bộ tính năng (ảnh, video, thống kê, loài) mà không cần {IS_SELF_HOSTED ? 'máy chủ' : 'bật Colab'}.
                   </p>
                 </div>
               </div>
@@ -324,121 +333,123 @@ export const ConnectionModal: React.FC = () => {
             </div>
 
             {/* Backend URL Input */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Địa chỉ Backend URL (FastAPI / Cloudflared)
-                </label>
-                <div className="flex items-center gap-2">
-                  {apiUrl && !mockMode && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handleBroadcast}
-                        disabled={isBroadcasting}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
-                        title="Phát sóng link này lên Cloud Sync để toàn bộ thành viên khác tự động nhận"
-                      >
-                        {isBroadcasting ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          <Send className="w-3 h-3" />
-                        )}
-                        <span>Phát sóng cho nhóm</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const shareLink = generateShareableUrl(apiUrl);
-                          navigator.clipboard.writeText(shareLink);
-                          addToast('success', 'Đã sao chép link chia sẻ 1-Click!', 'Người khác bấm link này sẽ tự động kết nối backend mà không bị hỏi.');
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
-                        title="Sao chép link web kèm sẵn URL backend này để gửi cho người khác"
-                      >
-                        <Share2 className="w-3 h-3" />
-                        <span>Link 1-Click</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={apiUrl}
-                  onChange={(e) => setApiUrl(e.target.value)}
-                  placeholder="https://xxxx.trycloudflare.com"
-                  disabled={mockMode}
-                  className={`w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-colors ${
-                    mockMode
-                      ? 'opacity-50 cursor-not-allowed border-slate-200 dark:border-slate-700'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100'
-                  }`}
-                />
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-1">
-                <HelpCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                Hệ thống tự động thêm <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">https://</code> nếu bạn quên. Mỗi lần Colab chạy lại, link sẽ tự động đồng bộ.
-              </p>
-
-              {/* Recently saved backend URLs */}
-              {recentUrls.length > 0 && !mockMode && (
-                <div className="pt-2 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                    <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                      <History className="w-3.5 h-3.5" />
-                      URL đã lưu gần đây ({recentUrls.length}):
-                    </span>
-                    <span className="text-[10px] text-slate-400 italic">
-                      Nhấp để chọn nhanh
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
-                    {recentUrls.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-mono transition-all border group ${
-                          apiUrl === item.url
-                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40 shadow-xs'
-                            : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                        }`}
-                      >
+            {!IS_SELF_HOSTED && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Địa chỉ Backend URL (FastAPI / Cloudflared)
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {apiUrl && !mockMode && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleBroadcast}
+                          disabled={isBroadcasting}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                          title="Phát sóng link này lên Cloud Sync để toàn bộ thành viên khác tự động nhận"
+                        >
+                          {isBroadcasting ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Send className="w-3 h-3" />
+                          )}
+                          <span>Phát sóng cho nhóm</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
-                            setApiUrl(item.url);
-                            setTestResult(null);
+                            const shareLink = generateShareableUrl(apiUrl);
+                            navigator.clipboard.writeText(shareLink);
+                            addToast('success', 'Đã sao chép link chia sẻ 1-Click!', 'Người khác bấm link này sẽ tự động kết nối backend mà không bị hỏi.');
                           }}
-                          className="flex items-center gap-1 text-left truncate max-w-[220px] sm:max-w-[280px]"
-                          title={`Bấm để điền URL này (${item.url})`}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+                          title="Sao chép link web kèm sẵn URL backend này để gửi cho người khác"
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${apiUrl === item.url ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                          <span className="truncate">{item.url}</span>
-                          {item.label && (
-                            <span className="text-[9px] px-1 py-0.2 rounded bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-400 shrink-0 font-sans">
-                              {item.label}
-                            </span>
-                          )}
+                          <Share2 className="w-3 h-3" />
+                          <span>Link 1-Click</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const next = removeRecentBackendUrl(item.url);
-                            setRecentUrls(next);
-                          }}
-                          className="opacity-40 group-hover:opacity-100 hover:text-rose-500 transition-opacity p-0.5 ml-0.5"
-                          title="Xóa URL này khỏi lịch sử"
-                        >
-                          <XCircle className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
+                      </>
+                    )}
                   </div>
                 </div>
-              )}
-            </div>
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={apiUrl}
+                    onChange={(e) => setApiUrl(e.target.value)}
+                    placeholder="https://xxxx.trycloudflare.com"
+                    disabled={mockMode}
+                    className={`w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-colors ${
+                      mockMode
+                        ? 'opacity-50 cursor-not-allowed border-slate-200 dark:border-slate-700'
+                        : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+                    }`}
+                  />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-1">
+                  <HelpCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  Hệ thống tự động thêm <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">https://</code> nếu bạn quên. Mỗi lần Colab chạy lại, link sẽ tự động đồng bộ.
+                </p>
+
+                {/* Recently saved backend URLs */}
+                {recentUrls.length > 0 && !mockMode && (
+                  <div className="pt-2 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                      <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                        <History className="w-3.5 h-3.5" />
+                        URL đã lưu gần đây ({recentUrls.length}):
+                      </span>
+                      <span className="text-[10px] text-slate-400 italic">
+                        Nhấp để chọn nhanh
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
+                      {recentUrls.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-mono transition-all border group ${
+                            apiUrl === item.url
+                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40 shadow-xs'
+                              : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setApiUrl(item.url);
+                              setTestResult(null);
+                            }}
+                            className="flex items-center gap-1 text-left truncate max-w-[220px] sm:max-w-[280px]"
+                            title={`Bấm để điền URL này (${item.url})`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${apiUrl === item.url ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                            <span className="truncate">{item.url}</span>
+                            {item.label && (
+                              <span className="text-[9px] px-1 py-0.2 rounded bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-400 shrink-0 font-sans">
+                                {item.label}
+                              </span>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const next = removeRecentBackendUrl(item.url);
+                              setRecentUrls(next);
+                            }}
+                            className="opacity-40 group-hover:opacity-100 hover:text-rose-500 transition-opacity p-0.5 ml-0.5"
+                            title="Xóa URL này khỏi lịch sử"
+                          >
+                            <XCircle className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* API Key Input */}
             <div className="space-y-1.5">
@@ -576,7 +587,7 @@ export const ConnectionModal: React.FC = () => {
                   {testResult.device && (
                     <p className="text-xs opacity-90">Thiết bị xử lý: <strong>{testResult.device}</strong></p>
                   )}
-                  {testResult.success && !mockMode && (
+                  {testResult.success && !mockMode && !IS_SELF_HOSTED && (
                     <div className="pt-1">
                       <button
                         type="button"
@@ -630,7 +641,7 @@ export const ConnectionModal: React.FC = () => {
               onClick={handleSave}
               className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-xl shadow-md shadow-emerald-600/20 transition-all"
             >
-              Lưu & Đồng bộ nhóm
+              {IS_SELF_HOSTED ? 'Lưu' : 'Lưu & Đồng bộ nhóm'}
             </button>
           </div>
         </div>

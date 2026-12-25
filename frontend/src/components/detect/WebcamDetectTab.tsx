@@ -529,7 +529,7 @@ export const WebcamDetectTab: React.FC<WebcamDetectTabProps> = ({ isActive = tru
                 ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-500/30 text-blue-700 dark:text-blue-300'
                 : 'bg-amber-50 dark:bg-amber-950/30 border-amber-500/30 text-amber-700 dark:text-amber-300'
             }`}
-            title="Độ trễ truyền nhận 2 chiều với Colab"
+            title="Độ trễ truyền nhận 2 chiều với máy chủ"
           >
             <Activity className="w-3.5 h-3.5" />
             <span>{latencyMs} ms</span>
