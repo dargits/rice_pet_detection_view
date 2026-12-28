@@ -614,7 +614,7 @@ export function evaluatePestRisk(counts: Record<string, number>): RiskAssessment
     }
   }
 
-  if (criticalCount >= 2 || total >= 5) {
+  if (criticalCount >= 3 || total > 8) {
     return {
       level: 'critical',
       title: `BÁO ĐỘNG ĐỎ: NGUY CƠ BÙNG PHÁT ĐẠI DỊCH TÀN PHÁ RUỘNG LÚA (${total} CÁ THỂ)!`,
@@ -625,7 +625,7 @@ export function evaluatePestRisk(counts: Record<string, number>): RiskAssessment
     };
   }
 
-  if (criticalCount >= 1 || highCount >= 2 || total >= 3) {
+  if (total >= 4 || highCount >= 1 || criticalCount >= 1) {
     return {
       level: 'warning',
       title: `CẢNH BÁO NGUY CƠ CAO: PHÁT HIỆN ${total} CÁ THỂ DỊCH HẠI XÂM NHIỄM!`,
@@ -637,11 +637,11 @@ export function evaluatePestRisk(counts: Record<string, number>): RiskAssessment
   }
 
   return {
-    level: 'warning',
-    title: `CẢNH BÁO XÂM NHIỄM: PHÁT HIỆN ${total} CÁ THỂ SÂU HẠI TẤN CÔNG!`,
-    message: `Đã xác định cá thể sâu hại bắt đầu tấn công mô tế bào và cắn phá diệp lục. Quần thể dịch hại có khả năng sinh sôi bùng phát nhanh theo chu kỳ sinh học, đe dọa trực tiếp bộ lá đòng và năng suất lúa.`,
-    color: '#eab308',
-    bg: 'bg-amber-500/10 border-amber-500/40 text-amber-900 dark:text-amber-200',
-    recommendedAction: 'Tăng cường giám sát mật độ ổ trứng, kiểm tra diễn biến lây lan và triển khai biện pháp ngăn chặn phòng vệ ngay trước khi mật độ gia tăng.',
+    level: 'safe',
+    title: `Mức độ an toàn (${total} cá thể mật độ thấp)`,
+    message: `Phát hiện ${total} cá thể sâu hại ở mức mật độ thấp, chưa thuộc nhóm nguy hại cao hoặc khẩn cấp.`,
+    color: '#10b981',
+    bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300',
+    recommendedAction: 'Tiếp tục theo dõi định kỳ 5-7 ngày/lần, duy trì chăm sóc bình thường và bảo tồn thiên địch tự nhiên.',
   };
 }
