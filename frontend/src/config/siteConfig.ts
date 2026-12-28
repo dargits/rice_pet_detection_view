@@ -17,4 +17,4 @@ export const IS_SITE_HIDDEN: boolean =
     ? true
     : rawEnvHidden === 'false'
       ? false
-      : true;
+      : false;
